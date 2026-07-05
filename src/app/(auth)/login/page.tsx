@@ -34,7 +34,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-sm">
-        <h1 className="mb-4 text-2xl font-bold text-slate-900">Iniciar sesión</h1>
+        <h1 className="mb-4 text-2xl font-bold text-surface-900">Iniciar sesión</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             label="Email"
@@ -52,14 +52,14 @@ export default function LoginPage() {
             required
             autoComplete="current-password"
           />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-danger-600">{error}</p>}
           <Button type="submit" isLoading={isLoading} className="w-full">
             Ingresar
           </Button>
         </form>
-        <p className="mt-4 text-center text-sm text-slate-600">
+        <p className="mt-4 text-center text-sm text-surface-600">
           ¿No tenés cuenta?{" "}
-          <Link href="/register" className="text-blue-600 hover:underline">
+          <Link href="/register" className="text-primary-600 hover:underline">
             Registrate
           </Link>
         </p>

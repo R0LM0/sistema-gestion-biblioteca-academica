@@ -35,7 +35,7 @@ export function ProtectedRoute({
   }
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    return <p className="p-8 text-center text-slate-600">No tenés permiso para acceder a esta sección.</p>;
+    return <p className="p-8 text-center text-surface-600">No tenés permiso para acceder a esta sección.</p>;
   }
 
   return children;

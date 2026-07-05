@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { withRole } from "@/server/middlewares/withRole";
 import { listUsers, createUser } from "@/server/controllers/user.controller";
 
-export const GET = withRole(["ADMIN"], listUsers) as (
+export const GET = withRole(["ADMIN", "BIBLIOTECARIO"], listUsers) as (
   request: NextRequest,
   context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;

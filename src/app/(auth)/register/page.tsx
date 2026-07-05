@@ -38,7 +38,7 @@ export default function RegisterPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-sm">
-        <h1 className="mb-4 text-2xl font-bold text-slate-900">Crear cuenta</h1>
+        <h1 className="mb-4 text-2xl font-bold text-surface-900">Crear cuenta</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input label="Nombre" value={name} onChange={(e) => setName(e.target.value)} required />
           <Input
@@ -57,14 +57,14 @@ export default function RegisterPage() {
             required
             autoComplete="new-password"
           />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-danger-600">{error}</p>}
           <Button type="submit" isLoading={isLoading} className="w-full">
             Registrarse
           </Button>
         </form>
-        <p className="mt-4 text-center text-sm text-slate-600">
+        <p className="mt-4 text-center text-sm text-surface-600">
           ¿Ya tenés cuenta?{" "}
-          <Link href="/login" className="text-blue-600 hover:underline">
+          <Link href="/login" className="text-primary-600 hover:underline">
             Iniciá sesión
           </Link>
         </p>

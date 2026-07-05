@@ -46,7 +46,7 @@ function RoleSelect({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={selectId} className="text-sm font-medium text-slate-700">
+        <label htmlFor={selectId} className="text-sm font-medium text-surface-700">
           {label}
         </label>
       )}
@@ -55,7 +55,7 @@ function RoleSelect({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value as Role | "")}
-        className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60"
+        className="rounded-md border border-surface-300 bg-surface-0 px-3 py-2 text-sm text-surface-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-surface-100 disabled:opacity-60"
       >
         {includeEmpty && <option value="">{emptyLabel}</option>}
         {ROLES.map((role) => (
@@ -294,7 +294,7 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900">Usuarios</h2>
+        <h2 className="text-xl font-semibold text-surface-900">Usuarios</h2>
         <Button size="sm" onClick={openCreateModal}>
           Nuevo usuario
         </Button>
@@ -373,16 +373,16 @@ export default function AdminUsersPage() {
             value={createForm.role}
             onChange={(value) => setCreateForm((prev) => ({ ...prev, role: value as Role }))}
           />
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-surface-700">
             <input
               type="checkbox"
               checked={createForm.isActive}
               onChange={(event) => setCreateForm((prev) => ({ ...prev, isActive: event.target.checked }))}
-              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 rounded border-surface-300 text-primary-600 focus:ring-primary-500"
             />
             Activo
           </label>
-          {createError && <p className="text-sm text-red-600">{createError}</p>}
+          {createError && <p className="text-sm text-danger-600">{createError}</p>}
         </div>
       </Modal>
 
@@ -415,7 +415,7 @@ export default function AdminUsersPage() {
             value={editRole}
             onChange={(value) => setEditRole(value as Role)}
           />
-          {editError && <p className="text-sm text-red-600">{editError}</p>}
+          {editError && <p className="text-sm text-danger-600">{editError}</p>}
         </div>
       </Modal>
     </div>

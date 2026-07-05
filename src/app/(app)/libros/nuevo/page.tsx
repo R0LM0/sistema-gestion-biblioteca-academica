@@ -151,7 +151,8 @@ export default function NewBookPage() {
         router.push("/libros");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al crear el libro");
+      const message = err instanceof Error ? err.message : "Error al crear el libro";
+      setError(message === "ISBN already exists" ? "Ya existe un libro con ese ISBN." : message);
     } finally {
       setIsLoading(false);
     }
@@ -179,12 +180,16 @@ export default function NewBookPage() {
             id="isbn"
             name="isbn"
             label="ISBN"
+            placeholder="Ej.: 978-84-08-04364-5"
             required
             autoFocus
             value={formData.isbn}
             onChange={(event) => updateField("isbn", event.target.value)}
             error={showFieldError("isbn")}
           />
+          <p className="text-xs text-surface-500">
+            Código ISBN del libro (lo provee la editorial). Los códigos de ejemplar se generan automáticamente al guardar.
+          </p>
           <Input
             id="title"
             name="title"
@@ -290,7 +295,7 @@ export default function NewBookPage() {
           setShowCodesModal(false);
           router.push("/libros");
         }}
-        title="Copias generadas"
+        title="Códigos de ejemplar generados"
         footer={
           <Button
             onClick={() => {
@@ -304,7 +309,7 @@ export default function NewBookPage() {
       >
         <div className="space-y-3">
           <p className="text-sm text-surface-600">
-            Se generaron {generatedCodes.length} copia{generatedCodes.length !== 1 && "s"} automáticamente:
+            Se generaron {generatedCodes.length} código{generatedCodes.length !== 1 && "s"} de ejemplar automáticamente. Estos son los códigos internos de biblioteca; el ISBN del libro lo cargaste manualmente.
           </p>
           <ul className="divide-y divide-surface-100 rounded-md border border-surface-200">
             {generatedCodes.map((code) => (

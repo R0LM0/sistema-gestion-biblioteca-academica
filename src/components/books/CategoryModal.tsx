@@ -86,7 +86,7 @@ export function CategoryModal({ isOpen, onClose, onCreated }: CategoryModalProps
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Descripción opcional"
         />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-600">{error}</p>}
       </div>
     </Modal>
   );

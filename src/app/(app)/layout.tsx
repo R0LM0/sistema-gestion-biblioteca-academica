@@ -54,7 +54,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <aside className="hidden w-64 shrink-0 p-4 lg:block">
           <Sidebar />
         </aside>
-        <main className="flex-1 p-4">
+        <main className="min-w-0 flex-1 p-4">
           <ProtectedRoute>{children}</ProtectedRoute>
         </main>
       </div>

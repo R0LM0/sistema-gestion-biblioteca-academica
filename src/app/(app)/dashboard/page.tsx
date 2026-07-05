@@ -115,12 +115,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     Promise.all([
-      apiClient<DashboardSummary>("/api/dashboard/summary"),
+      apiClient<{ summary: DashboardSummary }>("/api/dashboard/summary"),
       apiClient<{ loans: Loan[]; total: number }>("/api/loans?status=VENCIDO&pageSize=5"),
       apiClient<{ loans: Loan[]; total: number }>("/api/loans?pageSize=5"),
     ])
       .then(([summaryRes, overdueRes, recentRes]) => {
-        setSummary(summaryRes.data);
+        setSummary(summaryRes.data.summary);
         setOverdueLoans(overdueRes.data.loans);
         setRecentLoans(recentRes.data.loans);
       })

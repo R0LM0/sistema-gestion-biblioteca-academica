@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Combobox } from "@/components/ui/Combobox";
 import { Spinner } from "@/components/ui/Spinner";
-import { Book, Search, FilterX } from "lucide-react";
+import { Search, FilterX } from "lucide-react";
+import { BookCover } from "@/components/books/BookCover";
 import type { Book as BookType, Author, Category } from "@/types/domain";
 
 export default function CatalogPage() {
@@ -191,18 +192,16 @@ export default function CatalogPage() {
           description="No se encontraron libros con los filtros seleccionados."
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {books.map((book) => {
             const available = book.copies.filter((copy) => copy.status === "DISPONIBLE").length;
             return (
               <Link key={book.id} href={`/catalogo/${book.id}`} className="block">
                 <Card className="h-full transition-shadow duration-150 hover:border-primary-300 hover:shadow-md">
                   <div className="flex flex-col gap-3">
-                    <div className="flex aspect-[3/4] items-center justify-center rounded-md bg-surface-100">
-                      <Book className="h-12 w-12 text-surface-400" />
-                    </div>
+                    <BookCover isbn={book.isbn} title={book.title} />
                     <div className="space-y-1">
-                      <h2 className="font-semibold text-surface-900">{book.title}</h2>
+                      <h2 className="font-semibold text-surface-900 line-clamp-2">{book.title}</h2>
                       <p className="text-sm text-surface-500">
                         {book.author.name} · {book.category.name}
                       </p>

@@ -83,7 +83,7 @@ export function AuthorModal({ isOpen, onClose, onCreated }: AuthorModalProps) {
           onChange={(event) => setBio(event.target.value)}
           placeholder="Biografía opcional"
         />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-600">{error}</p>}
       </div>
     </Modal>
   );

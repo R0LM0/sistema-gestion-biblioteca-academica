@@ -29,7 +29,7 @@ export function Skeleton({
   return (
     <div
       className={cn(
-        "animate-pulse bg-slate-200",
+        "animate-pulse bg-surface-200",
         circle && "rounded-full",
         !circle && "rounded-md",
         className,

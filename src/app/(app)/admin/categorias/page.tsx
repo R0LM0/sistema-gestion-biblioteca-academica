@@ -204,7 +204,7 @@ export default function AdminCategoriesPage() {
       key: "description",
       header: "Descripción",
       render: (category: Category) =>
-        category.description || <span className="text-slate-400">—</span>,
+        category.description || <span className="text-surface-400">—</span>,
     },
     {
       key: "actions",
@@ -226,7 +226,7 @@ export default function AdminCategoriesPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900">Categorías</h2>
+        <h2 className="text-xl font-semibold text-surface-900">Categorías</h2>
         <Button size="sm" onClick={openCreateModal}>
           Nueva categoría
         </Button>
@@ -281,7 +281,7 @@ export default function AdminCategoriesPage() {
             onChange={(event) => setCreateForm((prev) => ({ ...prev, description: event.target.value }))}
             placeholder="Descripción opcional"
           />
-          {createError && <p className="text-sm text-red-600">{createError}</p>}
+          {createError && <p className="text-sm text-danger-600">{createError}</p>}
         </div>
       </Modal>
 
@@ -315,7 +315,7 @@ export default function AdminCategoriesPage() {
             onChange={(event) => setEditForm((prev) => ({ ...prev, description: event.target.value }))}
             placeholder="Descripción opcional"
           />
-          {editError && <p className="text-sm text-red-600">{editError}</p>}
+          {editError && <p className="text-sm text-danger-600">{editError}</p>}
         </div>
       </Modal>
 

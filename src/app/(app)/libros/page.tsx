@@ -31,7 +31,7 @@ export default function BooksPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Libros</h1>
+        <h1 className="text-2xl font-bold text-surface-900">Libros</h1>
         {canManage && (
           <Link href="/libros/nuevo">
             <Button size="sm">Nuevo libro</Button>
@@ -48,8 +48,8 @@ export default function BooksPage() {
           {books.map((book) => (
             <Card key={book.id} className="flex items-center justify-between gap-4">
               <div>
-                <h2 className="font-semibold text-slate-900">{book.title}</h2>
-                <p className="text-sm text-slate-500">
+                <h2 className="font-semibold text-surface-900">{book.title}</h2>
+                <p className="text-sm text-surface-500">
                   {book.author.name} · {book.isbn}
                 </p>
               </div>

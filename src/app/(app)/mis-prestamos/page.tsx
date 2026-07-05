@@ -59,7 +59,7 @@ export default function MyLoansPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-slate-900">Mis préstamos</h1>
+        <h1 className="text-2xl font-bold text-surface-900">Mis préstamos</h1>
         <div className="grid gap-4">
           {Array.from({ length: 3 }).map((_, index) => (
             <Card key={index}>
@@ -83,7 +83,7 @@ export default function MyLoansPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-slate-900">Mis préstamos</h1>
+      <h1 className="text-2xl font-bold text-surface-900">Mis préstamos</h1>
       <div className="grid gap-4">
         {loans.map((loan) => {
           const { label, color, isOverdue } = loanStatus(loan);
@@ -97,25 +97,25 @@ export default function MyLoansPage() {
               key={loan.id}
               className={cn(
                 "transition-colors",
-                isOverdue && "border-red-300 bg-red-50",
-                isWarning && "border-amber-300 bg-amber-50",
+                isOverdue && "border-danger-300 bg-danger-50",
+                isWarning && "border-warning-300 bg-warning-50",
               )}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <h2 className={cn("font-semibold", isOverdue ? "text-red-900" : "text-slate-900")}>
+                  <h2 className={cn("font-semibold", isOverdue ? "text-danger-900" : "text-surface-900")}>
                     {loan.bookCopy.book.title}
                   </h2>
-                  <p className="text-sm text-slate-500">Copia: {loan.bookCopy.code}</p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-surface-500">Copia: {loan.bookCopy.code}</p>
+                  <p className="text-sm text-surface-500">
                     Préstamo: {new Date(loan.loanDate).toLocaleDateString("es-AR")}
                   </p>
                   <p
                     className={cn(
                       "text-sm",
-                      isOverdue && "font-medium text-red-700",
-                      isWarning && "font-medium text-amber-700",
-                      !isOverdue && !isWarning && "text-slate-500",
+                      isOverdue && "font-medium text-danger-700",
+                      isWarning && "font-medium text-warning-700",
+                      !isOverdue && !isWarning && "text-surface-500",
                     )}
                   >
                     Vencimiento: {new Date(loan.dueDate).toLocaleDateString("es-AR")}

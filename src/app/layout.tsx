@@ -16,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="min-h-screen bg-white text-slate-900">
+      <body className="min-h-screen bg-surface-0 text-surface-900">
         <AuthProvider>
           <ToastProvider>{children}</ToastProvider>
         </AuthProvider>

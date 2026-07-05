@@ -22,8 +22,8 @@ export type ToastProps = {
 };
 
 const typeStyles: Record<ToastType, string> = {
-  success: "bg-green-50 text-green-800 border-green-200",
-  error: "bg-red-50 text-red-800 border-red-200",
+  success: "bg-success-50 text-success-800 border-success-200",
+  error: "bg-danger-50 text-danger-800 border-danger-200",
 };
 
 export function Toast({ toast, onDismiss }: ToastProps) {

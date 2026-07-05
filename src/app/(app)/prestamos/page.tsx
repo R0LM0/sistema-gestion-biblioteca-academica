@@ -14,8 +14,10 @@ import { Table } from "@/components/ui/Table";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LoanModal } from "@/components/loans/LoanModal";
 import { useToast } from "@/components/ui/ToastProvider";
+import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import type { Loan } from "@/types/domain";
 import type { BadgeColor } from "@/components/ui/Badge";
@@ -41,6 +43,65 @@ function resolveLoanStatus(loan: Loan): { label: LoanStatusFilter; color: BadgeC
     VENCIDO: "danger",
   };
   return { label: loan.status as LoanStatusFilter, color: colors[loan.status as LoanStatusFilter] ?? "neutral" };
+}
+
+function LoanCard({ loan, onReturn }: { loan: Loan; onReturn: (loanId: string) => void }) {
+  const { label, color } = resolveLoanStatus(loan);
+  const remaining = daysRemaining(loan.dueDate);
+  const canReturn = label === "ACTIVO" || label === "VENCIDO";
+
+  return (
+    <Card
+      className={cn(
+        "space-y-3",
+        label === "VENCIDO" && "border-l-4 border-l-danger-500 bg-danger-50",
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate font-medium text-surface-900">{loan.user.name}</p>
+          <p className="truncate text-xs text-surface-500">{loan.user.email}</p>
+        </div>
+        <Badge color={color}>{label}</Badge>
+      </div>
+
+      <div className="space-y-1">
+        <p className="text-sm text-surface-700">
+          <span className="font-medium">Libro:</span> {loan.bookCopy.book.title}
+        </p>
+        <p className="text-sm text-surface-700">
+          <span className="font-medium">Copia:</span> {loan.bookCopy.code}
+        </p>
+        <p className="text-sm text-surface-700">
+          <span className="font-medium">Préstamo:</span> {formatDate(loan.loanDate)}
+        </p>
+        <p className="text-sm text-surface-700">
+          <span className="font-medium">Vence:</span> {formatDate(loan.dueDate)}{" "}
+          <span
+            className={cn(
+              "text-xs",
+              remaining.isOverdue && "text-danger-600",
+              remaining.isWarning && !remaining.isOverdue && "text-warning-600",
+              !remaining.isOverdue && !remaining.isWarning && "text-surface-500",
+            )}
+          >
+            ({remaining.text})
+          </span>
+        </p>
+      </div>
+
+      {canReturn && (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="w-full"
+          onClick={() => onReturn(loan.id)}
+        >
+          Registrar devolución
+        </Button>
+      )}
+    </Card>
+  );
 }
 
 function daysRemaining(dueDate: string): { text: string; isOverdue: boolean; isWarning: boolean } {
@@ -189,8 +250,8 @@ export default function LoansPage() {
         header: "Usuario",
         render: (loan) => (
           <div>
-            <p className="font-medium text-slate-900">{loan.user.name}</p>
-            <p className="text-xs text-slate-500">{loan.user.email}</p>
+            <p className="font-medium text-surface-900">{loan.user.name}</p>
+            <p className="text-xs text-surface-500">{loan.user.email}</p>
           </div>
         ),
       },
@@ -220,9 +281,9 @@ export default function LoansPage() {
               <p
                 className={cn(
                   "text-xs",
-                  remaining.isOverdue && "text-red-600",
-                  remaining.isWarning && !remaining.isOverdue && "text-amber-600",
-                  !remaining.isOverdue && !remaining.isWarning && "text-slate-500",
+                  remaining.isOverdue && "text-danger-600",
+                  remaining.isWarning && !remaining.isOverdue && "text-warning-600",
+                  !remaining.isOverdue && !remaining.isWarning && "text-surface-500",
                 )}
               >
                 {remaining.text}
@@ -265,7 +326,7 @@ export default function LoansPage() {
     <ProtectedRoute allowedRoles={["ADMIN", "BIBLIOTECARIO"]}>
       <div className="space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-2xl font-bold text-slate-900">Préstamos</h1>
+          <h1 className="text-2xl font-bold text-surface-900">Préstamos</h1>
           <Button onClick={() => setIsLoanModalOpen(true)}>Registrar préstamo</Button>
         </div>
 
@@ -279,8 +340,8 @@ export default function LoansPage() {
               value={status}
               onChange={(event) => handleStatusChange(event.target.value)}
               className={cn(
-                "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900",
-                "focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500",
+                "w-full rounded-md border border-surface-300 bg-surface-0 px-3 py-2 text-sm text-surface-900",
+                "focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500",
               )}
             >
               <option value="">Todos los estados</option>
@@ -301,20 +362,37 @@ export default function LoansPage() {
           </div>
         </div>
 
-        <Table
-          data={loans}
-          columns={columns}
-          keyExtractor={(loan) => loan.id}
-          isLoading={isLoading}
-          emptyTitle="Sin préstamos"
-          emptyDescription="No se encontraron préstamos con los filtros seleccionados."
-          rowClassName={(loan) => {
-            const { label } = resolveLoanStatus(loan);
-            return label === "VENCIDO"
-              ? "border-l-4 border-l-red-500 bg-red-50"
-              : "";
-          }}
-        />
+        <div className="hidden sm:block">
+          <Table
+            data={loans}
+            columns={columns}
+            keyExtractor={(loan) => loan.id}
+            isLoading={isLoading}
+            emptyTitle="Sin préstamos"
+            emptyDescription="No se encontraron préstamos con los filtros seleccionados."
+            rowClassName={(loan) => {
+              const { label } = resolveLoanStatus(loan);
+              return label === "VENCIDO"
+                ? "border-l-4 border-l-red-500 bg-danger-50"
+                : "";
+            }}
+          />
+        </div>
+
+        <div className="grid gap-3 sm:hidden">
+          {isLoading ? (
+            <p className="py-8 text-center text-surface-500">Cargando...</p>
+          ) : loans.length === 0 ? (
+            <EmptyState
+              title="Sin préstamos"
+              description="No se encontraron préstamos con los filtros seleccionados."
+            />
+          ) : (
+            loans.map((loan) => (
+              <LoanCard key={loan.id} loan={loan} onReturn={openReturnDialog} />
+            ))
+          )}
+        </div>
 
         {!isLoading && total > 0 && (
           <TablePagination

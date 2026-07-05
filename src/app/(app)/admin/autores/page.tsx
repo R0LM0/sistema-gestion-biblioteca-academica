@@ -203,7 +203,7 @@ export default function AdminAuthorsPage() {
     {
       key: "bio",
       header: "Biografía",
-      render: (author: Author) => author.bio || <span className="text-slate-400">—</span>,
+      render: (author: Author) => author.bio || <span className="text-surface-400">—</span>,
     },
     {
       key: "actions",
@@ -225,7 +225,7 @@ export default function AdminAuthorsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900">Autores</h2>
+        <h2 className="text-xl font-semibold text-surface-900">Autores</h2>
         <Button size="sm" onClick={openCreateModal}>
           Nuevo autor
         </Button>
@@ -280,7 +280,7 @@ export default function AdminAuthorsPage() {
             onChange={(event) => setCreateForm((prev) => ({ ...prev, bio: event.target.value }))}
             placeholder="Biografía opcional"
           />
-          {createError && <p className="text-sm text-red-600">{createError}</p>}
+          {createError && <p className="text-sm text-danger-600">{createError}</p>}
         </div>
       </Modal>
 
@@ -314,7 +314,7 @@ export default function AdminAuthorsPage() {
             onChange={(event) => setEditForm((prev) => ({ ...prev, bio: event.target.value }))}
             placeholder="Biografía opcional"
           />
-          {editError && <p className="text-sm text-red-600">{editError}</p>}
+          {editError && <p className="text-sm text-danger-600">{editError}</p>}
         </div>
       </Modal>
 

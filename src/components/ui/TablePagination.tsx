@@ -31,11 +31,11 @@ export function TablePagination({
   return (
     <div
       className={cn(
-        "flex items-center justify-between border-t border-slate-200 px-4 py-3",
+        "flex items-center justify-between border-t border-surface-200 px-4 py-3",
         className,
       )}
     >
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-surface-600">
         Mostrando <span className="font-medium">{start}</span>–
         <span className="font-medium">{end}</span> de{" "}
         <span className="font-medium">{total}</span> resultados
@@ -49,7 +49,7 @@ export function TablePagination({
         >
           Anterior
         </Button>
-        <span className="text-sm text-slate-600">
+        <span className="text-sm text-surface-600">
           Página {page} de {totalPages}
         </span>
         <Button

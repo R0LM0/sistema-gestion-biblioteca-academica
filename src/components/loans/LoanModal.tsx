@@ -51,6 +51,8 @@ export function LoanModal({
   });
 
   const [users, setUsers] = useState<UserWithoutPassword[]>([]);
+  const [userSearch, setUserSearch] = useState("");
+  const [debouncedUserSearch, setDebouncedUserSearch] = useState("");
   const [copies, setCopies] = useState<(BookCopy & { book: Book })[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [isLoadingCopies, setIsLoadingCopies] = useState(false);
@@ -103,12 +105,23 @@ export function LoanModal({
     }
   }, [preselectedBookId]);
 
+  // Debounce user search input by 300ms.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedUserSearch(userSearch), 300);
+    return () => clearTimeout(timer);
+  }, [userSearch]);
+
   useEffect(() => {
     if (isOpen) {
-      void fetchUsers("");
       void fetchCopies();
     }
-  }, [isOpen, fetchUsers, fetchCopies]);
+  }, [isOpen, fetchCopies]);
+
+  useEffect(() => {
+    if (isOpen) {
+      void fetchUsers(debouncedUserSearch);
+    }
+  }, [isOpen, debouncedUserSearch, fetchUsers]);
 
   const userOptions = useMemo(
     () =>
@@ -180,14 +193,12 @@ export function LoanModal({
     >
       <div className="space-y-4">
         <div className="space-y-1">
-          <label className="text-sm font-medium text-slate-700">Usuario</label>
+          <label className="text-sm font-medium text-surface-700">Usuario</label>
           <Combobox
             options={userOptions}
             value={userId}
             onChange={setUserId}
-            onSearchChange={(search) => {
-              void fetchUsers(search);
-            }}
+            onSearchChange={(search) => setUserSearch(search)}
             placeholder="Buscar usuario..."
             searchPlaceholder="Escribí nombre o email..."
             isLoading={isLoadingUsers}
@@ -196,9 +207,9 @@ export function LoanModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-sm font-medium text-slate-700">Ejemplar</label>
+          <label className="text-sm font-medium text-surface-700">Ejemplar</label>
           {preselectedCopyId ? (
-            <div className="rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+            <div className="rounded-md border border-surface-300 bg-surface-50 px-3 py-2 text-sm text-surface-700">
               {selectedCopyLabel || <Spinner className="h-4 w-4" />}
             </div>
           ) : (
