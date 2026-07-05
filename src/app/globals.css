@@ -83,3 +83,13 @@ body {
   background-color: var(--color-surface-50);
   color: var(--color-surface-900);
 }
+
+/* Neutralize Chrome's autofill background color so inputs stay on-theme. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-surface-900);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface-0) inset;
+  caret-color: var(--color-surface-900);
+  transition: background-color 9999s ease-in-out 0s;
+}

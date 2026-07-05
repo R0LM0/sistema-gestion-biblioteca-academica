@@ -5,11 +5,10 @@
  */
 
 import { useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -32,38 +31,37 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <h1 className="mb-4 text-2xl font-bold text-surface-900">Iniciar sesión</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-          <Input
-            label="Contraseña"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-          />
-          {error && <p className="text-sm text-danger-600">{error}</p>}
-          <Button type="submit" isLoading={isLoading} className="w-full">
-            Ingresar
-          </Button>
-        </form>
-        <p className="mt-4 text-center text-sm text-surface-600">
-          ¿No tenés cuenta?{" "}
-          <Link href="/register" className="text-primary-600 hover:underline">
-            Registrate
-          </Link>
-        </p>
-      </Card>
-    </div>
+    <AuthLayout
+      title="Bienvenido de vuelta"
+      subtitle="Iniciá sesión para continuar"
+      footerText="¿No tenés cuenta?"
+      footerLinkText="Registrate"
+      footerHref="/register"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+          placeholder="usuario@biblio.edu"
+        />
+        <Input
+          label="Contraseña"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          autoComplete="current-password"
+          placeholder="••••••••"
+        />
+        {error && <p className="text-sm text-danger-600">{error}</p>}
+        <Button type="submit" isLoading={isLoading} className="w-full">
+          Ingresar
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }
