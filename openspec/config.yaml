@@ -1,0 +1,91 @@
+schema: spec-driven
+project: biblioteca
+
+persistence:
+  mode: openspec
+  artifact_store: openspec
+  initialized_at: "2026-07-05"
+
+delivery:
+  strategy: force-chained
+  review_budget_lines: 400
+
+context: |
+  Project root: D:\WORKSPACES\NEXT-JS\biblioteca
+  Stack: No application stack detected yet; the project had no package/module files before SDD init.
+  Architecture: Not established; no source directories or framework entry points were found.
+  Package manager: Not detected.
+  Testing: No runner, tests, coverage, linter, type checker, formatter, or CI config detected.
+  SDD persistence: OpenSpec file artifacts under openspec/.
+
+strict_tdd: false
+
+testing:
+  detected_at: "2026-07-05"
+  strict_tdd:
+    enabled: false
+    reason: "No test runner or test command is available yet. Enable Strict TDD when a runner is added."
+  runner:
+    available: false
+    framework: null
+    command: ""
+  layers:
+    unit:
+      available: false
+      tool: null
+    integration:
+      available: false
+      tool: null
+    e2e:
+      available: false
+      tool: null
+  coverage:
+    available: false
+    command: ""
+  quality_tools:
+    linter:
+      available: false
+      command: ""
+    type_checker:
+      available: false
+      command: ""
+    formatter:
+      available: false
+      command: ""
+  evidence:
+    package_json: false
+    test_configs: []
+    ci_configs: []
+    test_files: []
+
+rules:
+  proposal:
+    - "State stack assumptions explicitly because the project is currently empty."
+    - "Include rollback plan for risky changes."
+  specs:
+    - "Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)."
+    - "Use Given/When/Then scenarios."
+  design:
+    - "Document architecture decisions with rationale before source-code implementation."
+    - "Include sequence diagrams for complex flows."
+  tasks:
+    - "Group tasks by phase and keep each task reviewable under the configured budget."
+    - "Do not create implementation tasks that require source-code changes before proposal/spec/design artifacts exist."
+  apply:
+    tdd: false
+    test_command: ""
+    guidelines:
+      - "Follow existing project patterns when they exist; establish them in SDD design first when they do not."
+      - "Do not import assumptions from sibling projects without explicit evidence in this project."
+  verify:
+    test_command: ""
+    build_command: ""
+    lint_command: ""
+    coverage_threshold: 0
+  archive:
+    - "Warn before merging destructive deltas."
+    - "Preserve archived changes as an audit trail."
+
+skill_registry:
+  path: ".atl/skill-registry.md"
+  status: "cache-present"

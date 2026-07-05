@@ -1,0 +1,20 @@
+# OpenCode / ATL
+.atl/
+
+# Dependencies
+node_modules/
+
+# Build / generated
+.next/
+out/
+dist/
+
+# Environment
+.env
+.env*.local
+
+# Logs
+*.log
+
+# TypeScript
+*.tsbuildinfo
