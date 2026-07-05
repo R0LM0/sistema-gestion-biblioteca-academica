@@ -49,6 +49,26 @@ npx prisma db seed
 - Log in with the seeded admin account.
 - Check the health endpoint at `/api/health`.
 
+## Local `.env.production` template
+
+Create a file named `.env.production` in the project root (it is git-ignored) with this content:
+
+```env
+# Database (Neon PostgreSQL - Production)
+DATABASE_URL="postgresql://neondb_owner:npg_mk13YvpDZhHx@ep-frosty-frog-aiug7i67-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require"
+DIRECT_URL="postgresql://neondb_owner:npg_mk13YvpDZhHx@ep-frosty-frog-aiug7i67.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require"
+
+# Auth
+JWT_SECRET="change-me-in-production-use-a-long-random-string"
+JWT_EXPIRES_IN="7d"
+BCRYPT_SALT_ROUNDS="10"
+
+# App
+NODE_ENV="production"
+```
+
+**Important:** Change `JWT_SECRET` to a strong random string before going live.
+
 ## Rollback
 
 - Revert the Vercel deployment to a previous build.

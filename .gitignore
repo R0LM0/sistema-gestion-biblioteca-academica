@@ -12,6 +12,8 @@ dist/
 # Environment
 .env
 .env*.local
+.env.production
+.env.development
 
 # Logs
 *.log
