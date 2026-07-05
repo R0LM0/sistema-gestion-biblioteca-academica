@@ -14,7 +14,9 @@ import { Modal } from "@/components/ui/Modal";
 import { Table } from "@/components/ui/Table";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { IconButton } from "@/components/ui/IconButton";
 import type { Author } from "@/types/domain";
+import { Pencil, Trash2 } from "lucide-react";
 
 const PAGE_SIZE = 10;
 
@@ -211,12 +213,17 @@ export default function AdminAuthorsPage() {
       className: "w-40",
       render: (author: Author) => (
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => openEditModal(author)}>
-            Editar
-          </Button>
-          <Button variant="danger" size="sm" onClick={() => setDeletingAuthor(author)}>
-            Eliminar
-          </Button>
+          <IconButton
+            icon={<Pencil className="h-4 w-4" />}
+            label="Editar autor"
+            onClick={() => openEditModal(author)}
+          />
+          <IconButton
+            icon={<Trash2 className="h-4 w-4" />}
+            label="Eliminar autor"
+            variant="danger"
+            onClick={() => setDeletingAuthor(author)}
+          />
         </div>
       ),
     },

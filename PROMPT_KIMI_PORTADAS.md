@@ -6,7 +6,7 @@
 
 ## Objetivo
 
-Agregar portadas a los libros para mejorar el catálogo visualmente, sin subir ni hostear imágenes propias. Propuesta ya decidida: **derivar la portada del ISBN** usando la **Open Library Covers API** y, opcionalmente, permitir una URL manual por libro como override.
+Agregar portadas a los libros para mejorar el catálogo visualmente, sin subir ni hostear imágenes propias. Propuesta ya decidida: **derivar la portada del ISBN** usando la **Open Library Covers API** (camino principal), con un **placeholder** lindo cuando no haya portada. Opcionalmente: URL manual por libro como override (Paso 3) y fallback a **Google Books** (Paso 4) para reducir aún más los placeholders.
 
 Contexto: Next.js 15 (App Router) + React 19 + TypeScript + Prisma 6 + Tailwind v4. Ya existe el seed (`prisma/seed.ts`) con ~28 libros de ISBN real. Colores por tokens del tema (`surface`, `primary`, etc.) en `src/app/globals.css`.
 
@@ -69,6 +69,29 @@ Para poder pegar una portada propia cuando Open Library no tenga la del ISBN:
 6. `BookCover` ya prioriza `coverUrl` sobre el ISBN, así que no hay que tocarlo.
 
 Si preferís no tocar el schema todavía, el Paso 1 y 2 ya dan portadas automáticas por ISBN; dejá el Paso 3 documentado como mejora.
+
+---
+
+## PASO 4 — (Opcional) Fallback a Google Books cuando Open Library no tiene portada
+
+Implementalo **solo si**, al probar el catálogo, ves varios libros cayendo al placeholder. Reduce aún más los placeholders, a cambio de una llamada de red asíncrona (Google Books no se puede poner directo en `<img src>` con el ISBN: hay que consultar su API y extraer la URL del JSON).
+
+Orden final de resolución de la portada en `BookCover`:
+
+1. `coverUrl` manual (Paso 3), si existe.
+2. Open Library por ISBN (`.../b/isbn/{ISBN}-M.jpg?default=false`) vía `<img>`.
+3. Si el `onError` del paso 2 dispara, consultar Google Books y usar la imagen que devuelva.
+4. Si tampoco hay, el placeholder.
+
+Implementación sugerida del paso 3 (Google Books):
+
+- Endpoint: `https://www.googleapis.com/books/v1/volumes?q=isbn:{ISBN_SIN_GUIONES}` (sin API key para uso liviano).
+- Tomar `data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail` (o `smallThumbnail`), reemplazar `http://` por `https://` y opcionalmente subir `zoom=1` a `zoom=2` para más resolución.
+- Recién cuando falla Open Library (en `onError`), hacer el `fetch`; guardá el resultado en estado (`googleCover`) y usalo como nuevo `src`. Cachealo en memoria por ISBN (un `Map` a nivel de módulo) para no repetir la consulta si el mismo libro aparece varias veces en la grilla.
+- Manejo de errores robusto: si el `fetch` falla, lanza excepción o no trae imagen, caé al placeholder (no dejes el componente colgado ni muestres imagen rota). No bloquees el render: mientras se resuelve, mostrá el placeholder o un `Skeleton`.
+- Mantené el componente tipado (sin `any`); tipá mínimamente la respuesta de Google Books que uses.
+
+Si no hacés este paso, dejalo documentado; con Open Library + placeholder (Pasos 1–2) el catálogo ya queda funcional y prolijo.
 
 ---
 

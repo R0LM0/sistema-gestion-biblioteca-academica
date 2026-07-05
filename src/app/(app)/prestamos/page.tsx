@@ -18,7 +18,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LoanModal } from "@/components/loans/LoanModal";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Card } from "@/components/ui/Card";
+import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/utils";
+import { Undo2 } from "lucide-react";
 import type { Loan } from "@/types/domain";
 import type { BadgeColor } from "@/components/ui/Badge";
 import type { TableColumn } from "@/components/ui/Table";
@@ -91,14 +93,12 @@ function LoanCard({ loan, onReturn }: { loan: Loan; onReturn: (loanId: string) =
       </div>
 
       {canReturn && (
-        <Button
-          variant="secondary"
-          size="sm"
+        <IconButton
+          icon={<Undo2 className="h-4 w-4" />}
+          label="Registrar devolución"
           className="w-full"
           onClick={() => onReturn(loan.id)}
-        >
-          Registrar devolución
-        </Button>
+        />
       )}
     </Card>
   );
@@ -158,7 +158,7 @@ export default function LoansPage() {
       hasMountedRef.current = true;
       return;
     }
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     if (debouncedSearch) {
       params.set("search", debouncedSearch);
     } else {
@@ -166,7 +166,7 @@ export default function LoansPage() {
     }
     params.delete("page");
     router.replace(`${window.location.pathname}?${params.toString()}`, { scroll: false });
-  }, [debouncedSearch, router, searchParams]);
+  }, [debouncedSearch, router]);
 
   const fetchLoans = useCallback(async () => {
     setIsLoading(true);
@@ -308,13 +308,11 @@ export default function LoansPage() {
           const { label } = resolveLoanStatus(loan);
           const canReturn = label === "ACTIVO" || label === "VENCIDO";
           return canReturn ? (
-            <Button
-              variant="secondary"
-              size="sm"
+            <IconButton
+              icon={<Undo2 className="h-4 w-4" />}
+              label="Registrar devolución"
               onClick={() => openReturnDialog(loan.id)}
-            >
-              Registrar devolución
-            </Button>
+            />
           ) : null;
         },
       },

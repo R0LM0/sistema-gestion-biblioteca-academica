@@ -14,7 +14,9 @@ import { Modal } from "@/components/ui/Modal";
 import { Table } from "@/components/ui/Table";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { IconButton } from "@/components/ui/IconButton";
 import type { Category } from "@/types/domain";
+import { Pencil, Trash2 } from "lucide-react";
 
 const PAGE_SIZE = 10;
 
@@ -212,12 +214,17 @@ export default function AdminCategoriesPage() {
       className: "w-40",
       render: (category: Category) => (
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => openEditModal(category)}>
-            Editar
-          </Button>
-          <Button variant="danger" size="sm" onClick={() => setDeletingCategory(category)}>
-            Eliminar
-          </Button>
+          <IconButton
+            icon={<Pencil className="h-4 w-4" />}
+            label="Editar categoría"
+            onClick={() => openEditModal(category)}
+          />
+          <IconButton
+            icon={<Trash2 className="h-4 w-4" />}
+            label="Eliminar categoría"
+            variant="danger"
+            onClick={() => setDeletingCategory(category)}
+          />
         </div>
       ),
     },

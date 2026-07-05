@@ -4,17 +4,19 @@
  * Book detail page including copies and availability.
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { apiClient } from "@/lib/apiClient";
 import { useAuth } from "@/hooks/useAuth";
+import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { Spinner } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoanModal } from "@/components/loans/LoanModal";
 import { BookCover } from "@/components/books/BookCover";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import type { Book } from "@/types/domain";
 import type { BadgeColor } from "@/components/ui/Badge";
 
@@ -35,11 +37,14 @@ export default function BookDetailPage() {
 
   const canLend = user?.role === "ADMIN" || user?.role === "BIBLIOTECARIO";
 
-  useEffect(() => {
-    apiClient<{ book: Book }>(`/api/books/${id}`)
-      .then(({ data }) => setBook(data.book))
-      .finally(() => setIsLoading(false));
+  const fetchBook = useCallback(() => {
+    return apiClient<{ book: Book }>(`/api/books/${id}`)
+      .then(({ data }) => setBook(data.book));
   }, [id]);
+
+  useEffect(() => {
+    fetchBook().finally(() => setIsLoading(false));
+  }, [fetchBook]);
 
   const handleOpenLoanModal = (copyId: string) => {
     setSelectedCopyId(copyId);
@@ -56,6 +61,12 @@ export default function BookDetailPage() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center gap-2">
+        <Link href="/catalogo">
+          <IconButton icon={<ArrowLeft className="h-4 w-4" />} label="Volver al catálogo" variant="ghost" />
+        </Link>
+      </div>
+
       <div className="flex flex-col gap-6 md:flex-row">
         <BookCover
           isbn={book.isbn}
@@ -99,12 +110,11 @@ export default function BookDetailPage() {
                 <div className="flex items-center gap-2">
                   <Badge color={COPY_COLORS[copy.status] ?? "neutral"}>{copy.status}</Badge>
                   {canLend && copy.status === "DISPONIBLE" && (
-                    <Button
-                      size="sm"
+                    <IconButton
+                      icon={<BookOpen className="h-4 w-4" />}
+                      label="Prestar esta copia"
                       onClick={() => handleOpenLoanModal(copy.id)}
-                    >
-                      Prestar esta copia
-                    </Button>
+                    />
                   )}
                 </div>
               </li>
@@ -116,6 +126,7 @@ export default function BookDetailPage() {
       <LoanModal
         isOpen={isLoanModalOpen}
         onClose={handleCloseLoanModal}
+        onSuccess={fetchBook}
         preselectedCopyId={selectedCopyId ?? undefined}
         preselectedBookId={book.id}
       />

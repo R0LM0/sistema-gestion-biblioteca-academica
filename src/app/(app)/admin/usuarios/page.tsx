@@ -16,7 +16,9 @@ import { Table } from "@/components/ui/Table";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { Badge } from "@/components/ui/Badge";
 import { ROLE_LABELS, ROLES } from "@/lib/roles";
+import { IconButton } from "@/components/ui/IconButton";
 import type { UserWithoutPassword, Role } from "@/types/auth";
+import { Pencil, Power, PowerOff } from "lucide-react";
 
 const PAGE_SIZE = 10;
 
@@ -275,17 +277,18 @@ export default function AdminUsersPage() {
       className: "w-48",
       render: (u: UserWithoutPassword) => (
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => openEditModal(u)}>
-            Editar
-          </Button>
-          <Button
+          <IconButton
+            icon={<Pencil className="h-4 w-4" />}
+            label="Editar usuario"
+            onClick={() => openEditModal(u)}
+          />
+          <IconButton
+            icon={u.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
+            label={u.isActive ? "Desactivar usuario" : "Activar usuario"}
             variant={u.isActive ? "danger" : "primary"}
-            size="sm"
             onClick={() => handleToggleStatus(u)}
             disabled={isSelf(u)}
-          >
-            {u.isActive ? "Desactivar" : "Activar"}
-          </Button>
+          />
         </div>
       ),
     },

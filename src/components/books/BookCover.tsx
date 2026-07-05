@@ -2,10 +2,10 @@
 
 /**
  * Book cover image derived from ISBN via Open Library Covers API,
- * with a graceful placeholder fallback when no cover is available.
+ * with an optional Google Books fallback and a graceful placeholder.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,24 @@ const SIZE_CLASSES: Record<BookCoverSize, string> = {
   lg: "w-48",
 };
 
-/** Returns a compact ISBN suitable for the Open Library URL. */
+/** Minimal shape of the Google Books volume response we care about. */
+type GoogleBooksVolume = {
+  volumeInfo?: {
+    imageLinks?: {
+      smallThumbnail?: string;
+      thumbnail?: string;
+    };
+  };
+};
+
+type GoogleBooksResponse = {
+  items?: GoogleBooksVolume[];
+};
+
+/** In-memory cache so we don't hit Google Books repeatedly for the same ISBN. */
+const googleBooksCache = new Map<string, string | null>();
+
+/** Returns a compact ISBN suitable for cover APIs. */
 function normalizeIsbn(isbn: string): string {
   return isbn.replace(/[^0-9Xx]/g, "");
 }
@@ -38,17 +55,68 @@ function getInitials(title: string): string {
   return `${first}${second}`.toUpperCase();
 }
 
+/**
+ * Extracts the best available cover URL from a Google Books response.
+ * Prefers HTTPS and bumps the zoom level for better resolution when possible.
+ */
+function extractGoogleCover(response: GoogleBooksResponse): string | null {
+  const link = response.items?.[0]?.volumeInfo?.imageLinks?.thumbnail
+    ?? response.items?.[0]?.volumeInfo?.imageLinks?.smallThumbnail
+    ?? null;
+
+  if (!link) return null;
+  return link.replace(/^http:\/\//, "https://").replace(/&zoom=\d/, "&zoom=2");
+}
+
+async function fetchGoogleCover(isbn: string): Promise<string | null> {
+  const cached = googleBooksCache.get(isbn);
+  if (cached !== undefined) return cached;
+
+  try {
+    const response = await fetch(
+      `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`,
+      { signal: AbortSignal.timeout(5000) },
+    );
+    if (!response.ok) throw new Error("Google Books request failed");
+
+    const data = (await response.json()) as GoogleBooksResponse;
+    const cover = extractGoogleCover(data);
+    googleBooksCache.set(isbn, cover);
+    return cover;
+  } catch {
+    googleBooksCache.set(isbn, null);
+    return null;
+  }
+}
+
 export function BookCover({ isbn, title, coverUrl, size = "md", className }: BookCoverProps) {
-  const [hasError, setHasError] = useState(false);
+  const [hasOpenLibraryError, setHasOpenLibraryError] = useState(false);
+  const [googleCover, setGoogleCover] = useState<string | null>(null);
+  const [isSearchingGoogle, setIsSearchingGoogle] = useState(false);
+  const hasFetchedGoogle = useRef(false);
 
-  const imageSrc = useMemo(() => {
-    if (coverUrl) return coverUrl;
-    const compact = normalizeIsbn(isbn);
-    if (!compact) return null;
-    return `https://covers.openlibrary.org/b/isbn/${compact}-M.jpg?default=false`;
-  }, [coverUrl, isbn]);
+  const compactIsbn = useMemo(() => normalizeIsbn(isbn), [isbn]);
 
-  const showPlaceholder = hasError || !imageSrc;
+  const openLibrarySrc = useMemo(() => {
+    if (coverUrl) return null;
+    if (!compactIsbn) return null;
+    return `https://covers.openlibrary.org/b/isbn/${compactIsbn}-M.jpg?default=false`;
+  }, [coverUrl, compactIsbn]);
+
+  useEffect(() => {
+    if (!hasOpenLibraryError || isSearchingGoogle || hasFetchedGoogle.current) return;
+    if (coverUrl) return;
+    if (!compactIsbn) return;
+
+    hasFetchedGoogle.current = true;
+    setIsSearchingGoogle(true);
+    fetchGoogleCover(compactIsbn)
+      .then((url) => setGoogleCover(url))
+      .finally(() => setIsSearchingGoogle(false));
+  }, [hasOpenLibraryError, compactIsbn, coverUrl, isSearchingGoogle]);
+
+  const activeSrc = coverUrl ?? googleCover ?? openLibrarySrc;
+  const showPlaceholder = !activeSrc || (hasOpenLibraryError && !googleCover && !isSearchingGoogle);
   const initials = useMemo(() => getInitials(title), [title]);
 
   return (
@@ -73,11 +141,11 @@ export function BookCover({ isbn, title, coverUrl, size = "md", className }: Boo
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={imageSrc}
+          src={activeSrc}
           alt={`Portada de ${title}`}
           loading="lazy"
           className="h-full w-full object-cover"
-          onError={() => setHasError(true)}
+          onError={() => setHasOpenLibraryError(true)}
         />
       )}
     </div>

@@ -6,6 +6,7 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export type TablePaginationProps = {
   page: number;
@@ -46,8 +47,9 @@ export function TablePagination({
           size="sm"
           onClick={() => onChangePage(page - 1)}
           disabled={page <= 1}
+          aria-label="Página anterior"
         >
-          Anterior
+          <ChevronLeft className="h-4 w-4" />
         </Button>
         <span className="text-sm text-surface-600">
           Página {page} de {totalPages}
@@ -57,8 +59,9 @@ export function TablePagination({
           size="sm"
           onClick={() => onChangePage(page + 1)}
           disabled={page >= totalPages}
+          aria-label="Página siguiente"
         >
-          Siguiente
+          <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
