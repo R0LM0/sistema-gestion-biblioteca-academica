@@ -7,5 +7,5 @@ import { updateBookCopyStatus } from "@/server/controllers/bookCopy.controller";
 
 export const PATCH = withRole(["ADMIN", "BIBLIOTECARIO"], updateBookCopyStatus) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;

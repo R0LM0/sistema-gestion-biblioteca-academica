@@ -8,10 +8,10 @@ import { listBookCopies, createBookCopy } from "@/server/controllers/bookCopy.co
 
 export const GET = withAuth(listBookCopies) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;
 
 export const POST = withRole(["ADMIN", "BIBLIOTECARIO"], createBookCopy) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;

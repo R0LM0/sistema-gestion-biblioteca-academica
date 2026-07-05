@@ -8,10 +8,10 @@ import { getBook, updateBook } from "@/server/controllers/book.controller";
 
 export const GET = withAuth(getBook) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;
 
 export const PUT = withRole(["ADMIN", "BIBLIOTECARIO"], updateBook) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;

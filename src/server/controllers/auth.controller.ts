@@ -68,6 +68,6 @@ export async function me(request: AuthenticatedRequest): Promise<Response> {
  * POST /api/auth/logout
  * Server-side no-op; the client removes the token from localStorage.
  */
-export async function logout(_request: AuthenticatedRequest): Promise<Response> {
+export async function logout(): Promise<Response> {
   return apiResponse.success(null, { message: "Sesión cerrada correctamente" });
 }

@@ -8,15 +8,15 @@ import { getBookCopy, updateBookCopy, deleteBookCopy } from "@/server/controller
 
 export const GET = withAuth(getBookCopy) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;
 
 export const PUT = withRole(["ADMIN", "BIBLIOTECARIO"], updateBookCopy) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;
 
 export const DELETE = withRole(["ADMIN", "BIBLIOTECARIO"], deleteBookCopy) as (
   request: NextRequest,
-  context: { params?: Promise<Record<string, string>> },
+  context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;

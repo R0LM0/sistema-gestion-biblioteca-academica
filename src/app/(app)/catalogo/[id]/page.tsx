@@ -1,0 +1,69 @@
+"use client";
+
+/**
+ * Book detail page including copies and availability.
+ */
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { apiClient } from "@/lib/apiClient";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Spinner } from "@/components/ui/Spinner";
+import { EmptyState } from "@/components/ui/EmptyState";
+import type { Book } from "@/types/domain";
+import type { BadgeColor } from "@/components/ui/Badge";
+
+const COPY_COLORS: Record<string, BadgeColor> = {
+  DISPONIBLE: "success",
+  PRESTADO: "warning",
+  DAÑADO: "danger",
+  PERDIDO: "danger",
+};
+
+export default function BookDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const [book, setBook] = useState<Book | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    apiClient<{ book: Book }>(`/api/books/${id}`)
+      .then(({ data }) => setBook(data.book))
+      .finally(() => setIsLoading(false));
+  }, [id]);
+
+  if (isLoading) return <Spinner className="mx-auto mt-12 block" />;
+  if (!book) return <EmptyState title="Libro no encontrado" description="El libro que buscás no existe." />;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">{book.title}</h1>
+        <p className="text-slate-600">
+          {book.author.name} · {book.category.name}
+        </p>
+        <p className="mt-2 text-sm text-slate-500">
+          ISBN: {book.isbn}
+          {book.publishedYear ? ` · ${book.publishedYear}` : ""}
+        </p>
+        {book.description && <p className="mt-4 text-slate-700">{book.description}</p>}
+      </div>
+
+      <Card>
+        <h2 className="mb-4 font-semibold text-slate-900">Ejemplares</h2>
+        {book.copies.length === 0 ? (
+          <EmptyState title="Sin ejemplares" description="Este libro aún no tiene copias registradas." />
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {book.copies.map((copy) => (
+              <li key={copy.id} className="flex items-center justify-between py-3">
+                <span className="text-sm font-medium text-slate-700">{copy.code}</span>
+                <Badge color={COPY_COLORS[copy.status] ?? "neutral"}>{copy.status}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
+  );
+}

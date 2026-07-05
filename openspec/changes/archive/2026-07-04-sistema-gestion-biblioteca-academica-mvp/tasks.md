@@ -34,22 +34,22 @@ Chain strategy: feature-branch-chain
 ## Phase 4: Inventory & Loans (PR-06, PR-07)
 
 - [x] **4.1** Build book-copy service and `src/app/api/book-copies/**/route.ts` CRUD + status — unique code; loaned-copy delete returns 409 (~150 lines).
-- [ ] **4.2** Build loan service with atomic `$transaction` create/return — loan eligibility and return rules pass (~180 lines).
-- [ ] **4.3** Build `src/app/api/loans/**/route.ts` (list, create, return, my-loans) — loan/return and my-loans work (~110 lines).
+- [x] **4.2** Build loan service with atomic `$transaction` create/return — loan eligibility and return rules pass (~180 lines).
+- [x] **4.3** Build `src/app/api/loans/**/route.ts` (list, create, return, my-loans) — loan/return and my-loans work (~110 lines).
 
 ## Phase 5: Dashboard & Shared Client (PR-08)
 
-- [ ] **5.1** Build dashboard service and `GET /api/dashboard` summary route — returns correct KPIs (~70 lines).
-- [ ] **5.2** Create `src/lib/apiClient.ts`, `useAuth` hook/context, and reusable UI components — apiClient sends JWT, redirects on 401, components render (~200 lines).
+- [x] **5.1** Build dashboard service and `GET /api/dashboard` summary route — returns correct KPIs (~70 lines).
+- [x] **5.2** Create `src/lib/apiClient.ts`, `useAuth` hook/context, and reusable UI components — apiClient sends JWT, redirects on 401, components render (~200 lines).
 
 ## Phase 6: Frontend Pages (PR-09, PR-10)
 
-- [ ] **6.1** Build layout, nav, and `/login` page — login and role-based nav work (~160 lines).
-- [ ] **6.2** Build `/dashboard` and `/my-loans` pages — dashboard and my-loans render per role (~120 lines).
-- [ ] **6.3** Build `/catalog` search page and `/books/[id]` detail page — catalog search and detail work (~120 lines).
+- [x] **6.1** Build layout, nav, and `/login` page — login and role-based nav work (~160 lines).
+- [x] **6.2** Build `/dashboard` and `/my-loans` pages — dashboard and my-loans render per role (~120 lines).
+- [x] **6.3** Build `/catalog` search page and `/books/[id]` detail page — catalog search and detail work (~120 lines).
 - [ ] **6.4** Build admin/librarian CRUD pages for users, authors, categories, books, copies — admin CRUD pages work (~250 lines).
 
 ## Phase 7: Documentation & Final Verification (PR-11)
 
-- [ ] **7.1** Write `README.md`, `.env.example`, `docs/architecture.md`, `docs/er-diagram.md`, `docs/business-rules.md`, `docs/deploy.md` — README supports install, migrate, seed, deploy (~250 lines).
-- [ ] **7.2** Run `npm run build`, `npm run lint`; fix issues; add missing integration tests — build and lint pass with zero errors (~80 lines).
+- [x] **7.1** Write `README.md`, `.env.example`, `docs/architecture.md`, `docs/er-diagram.md`, `docs/business-rules.md`, `docs/deploy.md` — README supports install, migrate, seed, deploy (~250 lines).
+- [x] **7.2** Run `npm run build`, `npm run lint`; fix issues; add missing integration tests — build and lint pass with zero errors (~80 lines).

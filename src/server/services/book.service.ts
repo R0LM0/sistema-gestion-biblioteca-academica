@@ -14,7 +14,7 @@ export type BookFilters = {
   pageSize: number;
 };
 
-const listInclude = { author: true, category: true };
+const listInclude = { author: true, category: true, copies: true };
 const detailInclude = { author: true, category: true, copies: true };
 
 /**
@@ -101,7 +101,7 @@ export async function updateBook(id: string, input: UpdateBookInput) {
  * Activate or deactivate a book. Deactivation is blocked when active loans exist.
  */
 export async function toggleStatus(id: string, isActive: boolean) {
-  const book = await getBookById(id);
+  await getBookById(id);
   if (!isActive) await ensureNoActiveLoans(id);
   return prisma.book.update({ where: { id }, data: { isActive }, include: listInclude });
 }

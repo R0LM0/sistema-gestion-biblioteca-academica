@@ -5,5 +5,5 @@ import { withAuth } from "@/server/middlewares/withAuth";
 import { withRole } from "@/server/middlewares/withRole";
 import { listAuthors, createAuthor } from "@/server/controllers/author.controller";
 
-export const GET = withAuth(listAuthors) as (request: NextRequest, context: { params?: Promise<Record<string, string>> }) => Promise<Response>;
-export const POST = withRole(["ADMIN", "BIBLIOTECARIO"], createAuthor) as (request: NextRequest, context: { params?: Promise<Record<string, string>> }) => Promise<Response>;
+export const GET = withAuth(listAuthors) as (request: NextRequest,   context: { params: Promise<Record<string, string>> }) => Promise<Response>;
+export const POST = withRole(["ADMIN", "BIBLIOTECARIO"], createAuthor) as (request: NextRequest,   context: { params: Promise<Record<string, string>> }) => Promise<Response>;

@@ -35,7 +35,8 @@ export async function listUsers(request: AuthenticatedRequest): Promise<Response
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") ?? undefined;
     const roleParam = searchParams.get("role") ?? undefined;
-    const role = roleParam && ROLE.includes(roleParam as any) ? (roleParam as Role) : undefined;
+    const role =
+      roleParam && (ROLE as readonly string[]).includes(roleParam) ? (roleParam as Role) : undefined;
     const page = parseInt(searchParams.get("page") ?? "1", 10);
     const pageSize = parseInt(searchParams.get("pageSize") ?? "10", 10);
 

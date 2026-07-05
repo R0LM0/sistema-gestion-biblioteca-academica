@@ -6,6 +6,12 @@
 import { ROLE, type AuthenticatedContext, type Role } from "@/types/auth";
 
 const TOKEN_KEY = "biblioteca-token";
+const AUTH_COOKIE = "biblioteca-auth";
+
+function setAuthCookie(value: string, maxAge: number): void {
+  if (typeof document === "undefined") return;
+  document.cookie = `${AUTH_COOKIE}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
+}
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -15,11 +21,13 @@ export function getToken(): string | null {
 export function setToken(token: string): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(TOKEN_KEY, token);
+  setAuthCookie("1", 60 * 60 * 24 * 7);
 }
 
 export function removeToken(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_KEY);
+  setAuthCookie("", 0);
 }
 
 export function decodeToken(token: string): AuthenticatedContext | null {
