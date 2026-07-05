@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     category: {
       findUnique: vi.fn(),
     },
+    $transaction: vi.fn(),
   },
 }));
 
@@ -45,6 +46,7 @@ function createRequest(token: string | null) {
 describe("POST /api/books", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    (prisma.$transaction as Mock).mockImplementation(async (fn) => fn(mocks.prisma));
   });
 
   it("returns 201 when an authorized role creates a book", async () => {

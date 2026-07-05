@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/config/prisma";
 import { AppError } from "@/server/utils/AppError";
+import { generateCopyCode } from "@/server/services/bookCopy.service";
 import type { CreateBookInput, UpdateBookInput } from "@/server/validators/book.validator";
 
 export type BookFilters = {
@@ -77,11 +78,28 @@ async function ensureCategoryExists(categoryId: string) {
 
 /**
  * Create a book, enforcing unique ISBN and valid author/category.
+ * Optionally creates the requested number of copies with auto-generated codes.
  */
 export async function createBook(input: CreateBookInput) {
   await ensureUniqueIsbn(input.isbn);
   await Promise.all([ensureAuthorExists(input.authorId), ensureCategoryExists(input.categoryId)]);
-  return prisma.book.create({ data: input, include: listInclude });
+
+  const { initialCopies = 0, ...bookData } = input;
+
+  return prisma.$transaction(async (tx) => {
+    const book = await tx.book.create({ data: bookData, include: listInclude });
+
+    const createdCopies: { id: string; code: string }[] = [];
+    for (let i = 0; i < initialCopies; i++) {
+      const code = await generateCopyCode(tx, book.id);
+      const copy = await tx.bookCopy.create({
+        data: { bookId: book.id, code },
+      });
+      createdCopies.push({ id: copy.id, code });
+    }
+
+    return { book, copies: createdCopies };
+  });
 }
 
 /**

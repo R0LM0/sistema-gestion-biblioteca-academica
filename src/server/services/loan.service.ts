@@ -4,7 +4,7 @@ import type { Prisma, LoanStatus } from "@prisma/client";
 import { prisma } from "@/server/config/prisma";
 import { AppError } from "@/server/utils/AppError";
 
-const LOAN_DAYS = 7;
+const LOAN_DAYS = 14;
 const MAX_ACTIVE_LOANS = 3;
 
 const detailInclude = {
@@ -15,6 +15,7 @@ const detailInclude = {
 export type LoanFilters = {
   status?: string;
   userId?: string;
+  search?: string;
   page: number;
   pageSize: number;
 };
@@ -56,12 +57,14 @@ async function ensureCopyAvailable(bookCopyId: string) {
 /**
  * Create a loan atomically and mark the copy as PRESTADO.
  */
-export async function create(userId: string, bookCopyId: string) {
+export async function create(userId: string, bookCopyId: string, dueDateInput?: Date) {
   await ensureUserCanBorrow(userId);
   await ensureCopyAvailable(bookCopyId);
 
-  const dueDate = new Date();
-  dueDate.setDate(dueDate.getDate() + LOAN_DAYS);
+  const dueDate = dueDateInput ? new Date(dueDateInput) : new Date();
+  if (!dueDateInput) {
+    dueDate.setDate(dueDate.getDate() + LOAN_DAYS);
+  }
 
   return prisma.$transaction(async (tx) => {
     const loan = await tx.loan.create({
@@ -114,11 +117,26 @@ export async function returnLoan(loanId: string) {
  * List loans with optional status/user filters and pagination.
  */
 export async function list(filters: LoanFilters) {
-  const { status, userId, page, pageSize } = filters;
+  const { status, userId, search, page, pageSize } = filters;
   const where: Prisma.LoanWhereInput = {};
 
-  if (status) where.status = status as LoanStatus;
+  if (status) {
+    if (status === "VENCIDO") {
+      where.status = "ACTIVO";
+      where.dueDate = { lt: new Date() };
+    } else {
+      where.status = status as LoanStatus;
+    }
+  }
   if (userId) where.userId = userId;
+  if (search) {
+    where.user = {
+      OR: [
+        { name: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+      ],
+    };
+  }
 
   const skip = (page - 1) * pageSize;
   const [loans, total] = await Promise.all([

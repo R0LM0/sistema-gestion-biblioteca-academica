@@ -1,5 +1,5 @@
 import { PrismaClient, Role } from "@prisma/client";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { env } from "../src/server/config/env";
 
 /** Idempotent seed script with default users, categories, authors, books and copies. */

@@ -59,8 +59,8 @@ export async function listBooks(request: AuthenticatedRequest): Promise<Response
 export async function createBook(request: AuthenticatedRequest): Promise<Response> {
   try {
     const input = createBookSchema.parse(await parseJson(request));
-    const book = await bookService.createBook(input);
-    return apiResponse.success({ book }, { message: "Libro creado correctamente", status: 201 });
+    const { book, copies } = await bookService.createBook(input);
+    return apiResponse.success({ book, copies }, { message: "Libro creado correctamente", status: 201 });
   } catch (error) {
     return handleError(error);
   }

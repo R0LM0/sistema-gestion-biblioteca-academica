@@ -1,0 +1,66 @@
+"use client";
+
+/**
+ * Pagination controls for the generic Table.
+ */
+
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+
+export type TablePaginationProps = {
+  page: number;
+  pageSize: number;
+  total: number;
+  onChangePage: (page: number) => void;
+  className?: string;
+};
+
+export function TablePagination({
+  page,
+  pageSize,
+  total,
+  onChangePage,
+  className,
+}: TablePaginationProps) {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const start = (page - 1) * pageSize + 1;
+  const end = Math.min(page * pageSize, total);
+
+  if (total === 0) return null;
+
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between border-t border-slate-200 px-4 py-3",
+        className,
+      )}
+    >
+      <p className="text-sm text-slate-600">
+        Mostrando <span className="font-medium">{start}</span>–
+        <span className="font-medium">{end}</span> de{" "}
+        <span className="font-medium">{total}</span> resultados
+      </p>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => onChangePage(page - 1)}
+          disabled={page <= 1}
+        >
+          Anterior
+        </Button>
+        <span className="text-sm text-slate-600">
+          Página {page} de {totalPages}
+        </span>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => onChangePage(page + 1)}
+          disabled={page >= totalPages}
+        >
+          Siguiente
+        </Button>
+      </div>
+    </div>
+  );
+}

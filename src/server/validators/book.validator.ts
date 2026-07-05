@@ -10,6 +10,7 @@ export const createBookSchema = z.object({
   publishedYear: z.number().int().min(1000).max(2100).optional(),
   authorId: z.string().min(1, "Author is required"),
   categoryId: z.string().min(1, "Category is required"),
+  initialCopies: z.number().int().min(0).max(100).optional(),
 });
 
 export const updateBookSchema = z.object({

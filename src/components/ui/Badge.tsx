@@ -5,11 +5,11 @@
 import { cn } from "@/lib/utils";
 
 const STATUS_STYLES = {
-  success: "bg-green-100 text-green-800",
-  warning: "bg-yellow-100 text-yellow-800",
-  danger: "bg-red-100 text-red-800",
-  info: "bg-blue-100 text-blue-800",
-  neutral: "bg-slate-100 text-slate-800",
+  success: "bg-success-100 text-success-800",
+  warning: "bg-warning-100 text-warning-800",
+  danger: "bg-danger-100 text-danger-800",
+  info: "bg-info-100 text-info-800",
+  neutral: "bg-surface-100 text-surface-800",
 } as const;
 
 export type BadgeColor = keyof typeof STATUS_STYLES;

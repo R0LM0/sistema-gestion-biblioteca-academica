@@ -7,10 +7,13 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { apiClient } from "@/lib/apiClient";
+import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoanModal } from "@/components/loans/LoanModal";
 import type { Book } from "@/types/domain";
 import type { BadgeColor } from "@/components/ui/Badge";
 
@@ -23,14 +26,29 @@ const COPY_COLORS: Record<string, BadgeColor> = {
 
 export default function BookDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [book, setBook] = useState<Book | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedCopyId, setSelectedCopyId] = useState<string | null>(null);
+  const [isLoanModalOpen, setIsLoanModalOpen] = useState(false);
+
+  const canLend = user?.role === "ADMIN" || user?.role === "BIBLIOTECARIO";
 
   useEffect(() => {
     apiClient<{ book: Book }>(`/api/books/${id}`)
       .then(({ data }) => setBook(data.book))
       .finally(() => setIsLoading(false));
   }, [id]);
+
+  const handleOpenLoanModal = (copyId: string) => {
+    setSelectedCopyId(copyId);
+    setIsLoanModalOpen(true);
+  };
+
+  const handleCloseLoanModal = () => {
+    setIsLoanModalOpen(false);
+    setSelectedCopyId(null);
+  };
 
   if (isLoading) return <Spinner className="mx-auto mt-12 block" />;
   if (!book) return <EmptyState title="Libro no encontrado" description="El libro que buscás no existe." />;
@@ -58,12 +76,29 @@ export default function BookDetailPage() {
             {book.copies.map((copy) => (
               <li key={copy.id} className="flex items-center justify-between py-3">
                 <span className="text-sm font-medium text-slate-700">{copy.code}</span>
-                <Badge color={COPY_COLORS[copy.status] ?? "neutral"}>{copy.status}</Badge>
+                <div className="flex items-center gap-2">
+                  <Badge color={COPY_COLORS[copy.status] ?? "neutral"}>{copy.status}</Badge>
+                  {canLend && copy.status === "DISPONIBLE" && (
+                    <Button
+                      size="sm"
+                      onClick={() => handleOpenLoanModal(copy.id)}
+                    >
+                      Prestar esta copia
+                    </Button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         )}
       </Card>
+
+      <LoanModal
+        isOpen={isLoanModalOpen}
+        onClose={handleCloseLoanModal}
+        preselectedCopyId={selectedCopyId ?? undefined}
+        preselectedBookId={book.id}
+      />
     </div>
   );
 }

@@ -7,7 +7,7 @@ export const BOOK_COPY_STATUS = ["DISPONIBLE", "PRESTADO", "DAÑADO", "PERDIDO"]
 export type BookCopyStatusValue = (typeof BOOK_COPY_STATUS)[number];
 
 export const createBookCopySchema = z.object({
-  code: z.string().min(1, "Code is required").max(50),
+  code: z.string().min(1, "Code is required").max(50).optional(),
   condition: z.string().max(500).optional(),
   bookId: z.string().min(1, "Book is required"),
 });

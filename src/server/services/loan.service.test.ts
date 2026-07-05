@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
     loan: {
       count: vi.fn(),
       create: vi.fn(),
+      findMany: vi.fn(),
     },
     bookCopy: {
       findUnique: vi.fn(),
@@ -20,7 +21,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/server/config/prisma", () => ({ prisma: mocks.prisma }));
 
 import { prisma } from "@/server/config/prisma";
-import { create } from "@/server/services/loan.service";
+import { create, list } from "@/server/services/loan.service";
 
 const activeUser = {
   id: "user-1",
@@ -104,5 +105,62 @@ describe("loan.service create", () => {
     (prisma.user.findUnique as Mock).mockResolvedValue({ ...activeUser, isActive: false });
 
     await expect(create(activeUser.id, availableCopy.id)).rejects.toThrow("User is inactive");
+  });
+
+  it("uses the provided due date when creating a loan", async () => {
+    (prisma.user.findUnique as Mock).mockResolvedValue(activeUser);
+    (prisma.loan.count as Mock).mockResolvedValue(0);
+    (prisma.bookCopy.findUnique as Mock).mockResolvedValue(availableCopy);
+    (prisma.loan.create as Mock).mockResolvedValue({ id: "loan-1" });
+
+    const customDueDate = new Date("2030-01-15T00:00:00Z");
+    await create(activeUser.id, availableCopy.id, customDueDate);
+
+    expect(prisma.loan.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ dueDate: customDueDate }),
+      }),
+    );
+  });
+});
+
+describe("loan.service list", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("filters overdue loans when status is VENCIDO", async () => {
+    (prisma.loan.findMany as Mock).mockResolvedValue([]);
+    (prisma.loan.count as Mock).mockResolvedValue(0);
+
+    await list({ status: "VENCIDO", page: 1, pageSize: 10 });
+
+    const expectedWhere = {
+      status: "ACTIVO",
+      dueDate: { lt: expect.any(Date) as unknown },
+    };
+    expect(prisma.loan.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expectedWhere }),
+    );
+  });
+
+  it("filters loans by user name or email", async () => {
+    (prisma.loan.findMany as Mock).mockResolvedValue([]);
+    (prisma.loan.count as Mock).mockResolvedValue(0);
+
+    await list({ search: "ana", page: 1, pageSize: 10 });
+
+    expect(prisma.loan.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          user: {
+            OR: [
+              { name: { contains: "ana", mode: "insensitive" } },
+              { email: { contains: "ana", mode: "insensitive" } },
+            ],
+          },
+        },
+      }),
+    );
   });
 });

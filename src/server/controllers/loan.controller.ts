@@ -39,6 +39,7 @@ function parseListParams(request: NextRequest) {
 
   return {
     userId: searchParams.get("userId") ?? undefined,
+    search: searchParams.get("search") ?? undefined,
     status,
     page: Math.max(1, parseInt(searchParams.get("page") ?? "1", 10)),
     pageSize: Math.min(100, Math.max(1, parseInt(searchParams.get("pageSize") ?? "10", 10))),
@@ -56,8 +57,9 @@ export async function listLoans(request: AuthenticatedRequest): Promise<Response
 
 export async function createLoan(request: AuthenticatedRequest): Promise<Response> {
   try {
-    const input = createLoanSchema.parse(await parseJson(request));
-    const loan = await loanService.create(input.userId, input.bookCopyId);
+    const body = createLoanSchema.parse(await parseJson(request));
+    const dueDate = body.dueDate ? new Date(body.dueDate) : undefined;
+    const loan = await loanService.create(body.userId, body.bookCopyId, dueDate);
     return apiResponse.success({ loan }, { message: "Préstamo creado correctamente", status: 201 });
   } catch (error) {
     return handleError(error);

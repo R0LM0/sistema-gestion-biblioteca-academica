@@ -1,5 +1,5 @@
 import "server-only";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { env } from "@/server/config/env";
 
 /**

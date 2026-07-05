@@ -63,12 +63,55 @@ async function ensureBookExists(bookId: string) {
 }
 
 /**
- * Create a book copy, enforcing unique code and valid book.
+ * Generate a unique copy code for a book.
+ * Format: LIB-{first 6 chars of bookId uppercase}-{3-digit sequence}.
+ * Sequence is based on existing copies of the book, computed inside a transaction.
+ */
+export async function generateCopyCode(tx: Prisma.TransactionClient, bookId: string): Promise<string> {
+  const prefix = `LIB-${bookId.slice(0, 6).toUpperCase()}`;
+  const count = await tx.bookCopy.count({ where: { bookId } });
+  const sequence = String(count + 1).padStart(3, "0");
+  return `${prefix}-${sequence}`;
+}
+
+/**
+ * Create a book copy, generating a code when omitted.
+ * Uses a transaction and retries on unique constraint collisions.
  */
 export async function createBookCopy(input: CreateBookCopyInput) {
-  await ensureUniqueCode(input.code);
   await ensureBookExists(input.bookId);
-  return prisma.bookCopy.create({ data: input, include: detailInclude });
+
+  if (input.code) {
+    await ensureUniqueCode(input.code);
+    return prisma.bookCopy.create({
+      data: { bookId: input.bookId, code: input.code, condition: input.condition },
+      include: detailInclude,
+    });
+  }
+
+  const maxAttempts = 5;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const code = await generateCopyCode(tx, input.bookId);
+        const existing = await tx.bookCopy.findUnique({ where: { code } });
+        if (existing) {
+          throw new AppError(409, "Generated copy code collision");
+        }
+        return tx.bookCopy.create({
+          data: { bookId: input.bookId, code, condition: input.condition },
+          include: detailInclude,
+        });
+      });
+    } catch (error) {
+      if (error instanceof AppError && error.message === "Generated copy code collision" && attempt < maxAttempts - 1) {
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw new AppError(500, "Unable to generate a unique copy code");
 }
 
 /**
