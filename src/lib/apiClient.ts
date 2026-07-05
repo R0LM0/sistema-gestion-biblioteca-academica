@@ -44,8 +44,9 @@ export async function apiClient<T>(
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}) as { message?: string });
-    throw new Error(body.message ?? `Error ${response.status}`);
+    const body = await response.json().catch(() => ({}) as { message?: string; errors?: string[] });
+    const detail = body.errors?.length ? `${body.errors.join(" ")}` : body.message;
+    throw new Error(detail ?? `Error ${response.status}`);
   }
 
   return response.json() as Promise<ApiSuccess<T>>;
