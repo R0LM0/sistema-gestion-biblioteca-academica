@@ -13,6 +13,14 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
+// Every top-level route under src/app/(app) must be listed here (a test enforces it).
 export const config = {
-  matcher: ["/dashboard/:path*", "/catalogo/:path*", "/mis-prestamos/:path*", "/libros/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/catalogo/:path*",
+    "/mis-prestamos/:path*",
+    "/prestamos/:path*",
+    "/libros/:path*",
+    "/admin/:path*",
+  ],
 };
